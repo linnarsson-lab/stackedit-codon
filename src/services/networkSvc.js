@@ -59,6 +59,7 @@ export default {
     const checkOffline = async () => {
       const isBrowserOffline = window.navigator.onLine === false;
       if (!isBrowserOffline
+        && !store.state.light // Embedded: the page that embeds us is online or not
         && store.state.lastOfflineCheck + networkTimeout + 5000 < Date.now()
         && this.isUserActive()
       ) {
@@ -107,7 +108,7 @@ export default {
     this.getServerConf();
   },
   async getServerConf() {
-    if (!store.state.offline && !isConfLoading && !isConfLoaded) {
+    if (!store.state.offline && !store.state.light && !isConfLoading && !isConfLoaded) {
       try {
         isConfLoading = true;
         const res = await this.request({ url: 'conf' });

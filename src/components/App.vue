@@ -20,6 +20,7 @@ import SplashScreen from './SplashScreen';
 import syncSvc from '../services/syncSvc';
 import networkSvc from '../services/networkSvc';
 import tempFileSvc from '../services/tempFileSvc';
+import codonParams from '../services/codonParams';
 import store from '../store';
 import './common/vueGlobals';
 
@@ -41,7 +42,7 @@ export default {
   }),
   computed: {
     classes() {
-      const result = themeClasses[store.getters['data/computedSettings'].colorTheme];
+      const result = themeClasses[codonParams.theme || store.getters['data/computedSettings'].colorTheme];
       return Array.isArray(result) ? result : themeClasses.light;
     },
   },

@@ -198,8 +198,8 @@ const localDbSvc = {
    * Write all changes from the store since previous transaction.
    */
   writeAll(storeItemMap, tx) {
-    if (silent) {
-      // Skip writing to DB in silent mode
+    if (silent || store.state.light) {
+      // Skip writing to DB in silent mode, and when embedded (Codon keeps the file)
       return;
     }
     const dbStore = tx.objectStore(dbStoreName);

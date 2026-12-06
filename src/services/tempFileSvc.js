@@ -3,6 +3,7 @@ import store from '../store';
 import utils from './utils';
 import editorSvc from './editorSvc';
 import workspaceSvc from './workspaceSvc';
+import codonParams from './codonParams';
 
 const {
   origin,
@@ -33,6 +34,9 @@ export default {
       return;
     }
     store.commit('setLight', true);
+    if (codonParams.layoutSettings) {
+      store.dispatch('data/patchLayoutSettings', codonParams.layoutSettings);
+    }
 
     const file = await workspaceSvc.createFile({
       name: fileName || utils.getHostname(origin),
