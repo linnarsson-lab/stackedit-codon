@@ -1,5 +1,6 @@
 import store from '../store';
 import codonParams from './codonParams';
+import editorSvc from './editorSvc';
 
 /**
  * Messages with the Codon page that embeds StackEdit, beyond StackEdit's own
@@ -9,6 +10,12 @@ import codonParams from './codonParams';
  *   StackEdit -> Codon  { type: 'image', path }   an image the preview shows by
  *                                                 a relative path, as written
  *   Codon -> StackEdit  { type: 'image', path, blob } or { ..., error: true }
+ *   StackEdit -> Codon  { type: 'dialog', kind: 'link' | 'image' }
+ *                                                 the format bar's link or image
+ *                                                 button: Codon asks, in its own
+ *                                                 dialog (an image from the
+ *                                                 document's folder)
+ *   Codon -> StackEdit  { type: 'dialog', value }  what to insert, or null
  *
  * This page may load images only from itself, data: and blob:, so a document
  * shows a project image only as Codon fetches it for it, and no web image.
@@ -18,6 +25,8 @@ import codonParams from './codonParams';
 const images = new Map(); // path as written -> { url } once Codon has sent it
 const isProjectPath = src => !!src && !/^[a-z][a-z0-9+.-]*:/i.test(src)
   && !src.startsWith('//') && !src.startsWith('#');
+
+let dialogCallback = null; // pagedown's, while Codon's dialog is open
 
 const post = message => window.parent.postMessage(message, codonParams.parentOrigin);
 
@@ -45,6 +54,18 @@ function showImages(root) {
 }
 
 export default {
+  /** Whether link and image dialogs are Codon's (embedded) rather than StackEdit's. */
+  get embedded() {
+    return !!codonParams.parentOrigin && window.parent !== window;
+  },
+  /** Asks Codon for a link or image URL; calls back with it, or null if cancelled. */
+  openDialog(kind, callback) {
+    if (dialogCallback) {
+      dialogCallback(null);
+    }
+    dialogCallback = callback;
+    post({ type: 'dialog', kind });
+  },
   start() {
     if (!codonParams.parentOrigin || window.parent === window) {
       return;
@@ -64,8 +85,14 @@ export default {
         layout,
         path,
         blob,
+        value,
       } = event.data || {};
-      if (type === 'layout' && codonParams.layouts[layout]) {
+      if (type === 'dialog' && dialogCallback) {
+        const callback = dialogCallback;
+        dialogCallback = null;
+        callback(typeof value === 'string' && value ? value : null);
+        editorSvc.clEditor.focus();
+      } else if (type === 'layout' && codonParams.layouts[layout]) {
         store.dispatch('data/patchLayoutSettings', codonParams.layouts[layout]);
       } else if (type === 'image' && typeof path === 'string' && images.has(path)) {
         if (blob instanceof Blob && /^image\//.test(blob.type)) {

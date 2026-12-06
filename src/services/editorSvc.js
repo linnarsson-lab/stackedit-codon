@@ -13,6 +13,7 @@ import editorSvcDiscussions from './editor/editorSvcDiscussions';
 import editorSvcUtils from './editor/editorSvcUtils';
 import utils from './utils';
 import store from '../store';
+import codonBridge from './codonBridge';
 
 const allowDebounce = (action, wait) => {
   let timeoutId;
@@ -370,6 +371,10 @@ const editorSvc = Object.assign(new Vue(), editorSvcDiscussions, editorSvcUtils,
     });
     this.pagedownEditor.run();
     this.pagedownEditor.hooks.set('insertLinkDialog', (callback) => {
+      if (codonBridge.embedded) {
+        codonBridge.openDialog('link', callback);
+        return true;
+      }
       store.dispatch('modal/open', {
         type: 'link',
         callback,
@@ -377,6 +382,10 @@ const editorSvc = Object.assign(new Vue(), editorSvcDiscussions, editorSvcUtils,
       return true;
     });
     this.pagedownEditor.hooks.set('insertImageDialog', (callback) => {
+      if (codonBridge.embedded) {
+        codonBridge.openDialog('image', callback);
+        return true;
+      }
       store.dispatch('modal/open', {
         type: 'image',
         callback,

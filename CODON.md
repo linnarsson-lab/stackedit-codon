@@ -22,7 +22,12 @@ change comes back as a `fileChange` message to the embedding page.
   the layout switch); the undo, redo and format buttons stand in a column left
   of the editor (`FormatBar.vue`); the layout toggles in the button bar and the
   preview's "Edit file" corner are gone; the status bar starts hidden.
-- **No splash screen and no badges** when embedded.
+- **No splash screen, badges or welcome tour** when embedded (the embedded
+  state is known from the first render).
+- **Link and image dialogs are Codon's** when embedded: the format bar posts
+  `{type: 'dialog', kind: 'link' | 'image'}` and inserts the `value` Codon
+  posts back (null to cancel). Codon picks images from the document's folder.
+- **No Google Photos** in the image dialog.
 - **Nothing leaves the browser when embedded:** no Google ping to detect being
   offline, no server configuration fetch, and no copy of the file in IndexedDB
   (Codon saves it).

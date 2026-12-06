@@ -2,6 +2,7 @@ import createLogger from 'vuex/dist/logger';
 import Vue from 'vue';
 import Vuex from 'vuex';
 import utils from '../services/utils';
+import codonParams from '../services/codonParams';
 import content from './content';
 import contentState from './contentState';
 import contextMenu from './contextMenu';
@@ -49,7 +50,9 @@ const store = new Vuex.Store({
     workspace,
   },
   state: {
-    light: false,
+    // Embedded in Codon from the first render, so nothing meant for the full
+    // app (the welcome tour) shows before tempFileSvc.init confirms it.
+    light: !!codonParams.parentOrigin,
     offline: false,
     lastOfflineCheck: 0,
     timeCounter: 0,
