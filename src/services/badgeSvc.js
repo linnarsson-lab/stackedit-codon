@@ -16,6 +16,10 @@ const showInfo = () => {
 
 export default {
   addBadge(featureId) {
+    if (store.state.light) {
+      // Embedded (Codon): no badges
+      return;
+    }
     if (!store.getters['data/badgeCreations'][featureId]) {
       if (!lastEarnedFeatureIds) {
         const earnedFeatureIds = store.getters['data/allBadges']

@@ -15,7 +15,9 @@ docker run --rm -v "$here":/src -w /src node:14-buster bash -euc '
   npm ci --ignore-scripts
   npm rebuild node-sass
   npx gulp build-prism
-  NODE_ENV=production npm run build
+  NODE_ENV=production npm run build 2>&1 | tee /tmp/build.log
+  # Lint errors fail the bundle without failing the build.
+  ! grep -q "ERROR in" /tmp/build.log
 '
 
 find "$out" -mindepth 1 -delete

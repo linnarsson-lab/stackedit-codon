@@ -29,14 +29,16 @@ const constants = {
   sideBarWidth: 280,
   navigationBarHeight: 44,
   buttonBarWidth: 26,
+  formatBarWidth: 34,
   statusBarHeight: 20,
 };
 
 function computeStyles(state, getters, layoutSettings = getters['data/layoutSettings'], styles = {
-  showNavigationBar: layoutSettings.showNavigationBar
+  showNavigationBar: !state.light && (layoutSettings.showNavigationBar
     || !layoutSettings.showEditor
-    || state.content.revisionContent
-    || state.light,
+    || state.content.revisionContent),
+  // Embedded: the format buttons, in a column left of the editor
+  showFormatBar: state.light && layoutSettings.showEditor,
   showStatusBar: layoutSettings.showStatusBar,
   showEditor: layoutSettings.showEditor,
   showSidePreview: layoutSettings.showSidePreview && layoutSettings.showEditor,
@@ -68,6 +70,9 @@ function computeStyles(state, getters, layoutSettings = getters['data/layoutSett
   }
 
   let doublePanelWidth = styles.innerWidth - constants.buttonBarWidth;
+  if (styles.showFormatBar) {
+    doublePanelWidth -= constants.formatBarWidth;
+  }
   // No commenting for temp files
   const showGutter = !getters['file/isCurrentTemp'] && !!getters['discussion/currentDiscussion'];
   if (showGutter) {

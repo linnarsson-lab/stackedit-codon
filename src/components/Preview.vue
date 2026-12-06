@@ -8,7 +8,7 @@
         <preview-new-discussion-button v-if="!isCurrentTemp"></preview-new-discussion-button>
       </div>
     </div>
-    <div v-if="!styles.showEditor" class="preview__corner">
+    <div v-if="!styles.showEditor && !light" class="preview__corner">
       <button class="preview__button button" @click="toggleEditor(true)" v-title="'Edit file'">
         <icon-pen></icon-pen>
       </button>
@@ -18,7 +18,7 @@
 
 
 <script>
-import { mapGetters, mapActions } from 'vuex';
+import { mapState, mapGetters, mapActions } from 'vuex';
 import CommentList from './gutters/CommentList';
 import PreviewNewDiscussionButton from './gutters/PreviewNewDiscussionButton';
 import store from '../store';
@@ -34,6 +34,9 @@ export default {
     previewTop: true,
   }),
   computed: {
+    ...mapState([
+      'light',
+    ]),
     ...mapGetters('file', [
       'isCurrentTemp',
     ]),

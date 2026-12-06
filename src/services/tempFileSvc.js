@@ -4,6 +4,7 @@ import utils from './utils';
 import editorSvc from './editorSvc';
 import workspaceSvc from './workspaceSvc';
 import codonParams from './codonParams';
+import codonBridge from './codonBridge';
 
 const {
   origin,
@@ -17,7 +18,10 @@ export default {
   setReady() {
     if (isLight) {
       // Wait for the editor to init
-      setTimeout(() => window.parent.postMessage({ type: 'ready' }, origin), 1);
+      setTimeout(() => {
+        codonBridge.start();
+        window.parent.postMessage({ type: 'ready' }, origin);
+      }, 1);
     }
   },
   closed: false,
@@ -34,9 +38,11 @@ export default {
       return;
     }
     store.commit('setLight', true);
-    if (codonParams.layoutSettings) {
-      store.dispatch('data/patchLayoutSettings', codonParams.layoutSettings);
-    }
+    // Embedded: no status bar to start with (it can be turned on), and Codon's layout
+    store.dispatch('data/patchLayoutSettings', {
+      showStatusBar: false,
+      ...codonParams.layoutSettings,
+    });
 
     const file = await workspaceSvc.createFile({
       name: fileName || utils.getHostname(origin),

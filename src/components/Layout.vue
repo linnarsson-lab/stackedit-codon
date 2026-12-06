@@ -9,6 +9,9 @@
           <navigation-bar></navigation-bar>
         </div>
         <div class="layout__panel flex flex--row" :style="{height: styles.innerHeight + 'px'}">
+          <div class="layout__panel layout__panel--format-bar" v-if="styles.showFormatBar" :style="{width: constants.formatBarWidth + 'px'}">
+            <format-bar></format-bar>
+          </div>
           <div class="layout__panel layout__panel--editor" v-show="styles.showEditor" :style="{width: (styles.editorWidth + styles.editorGutterWidth) + 'px', fontSize: styles.fontSize + 'px'}">
             <div class="gutter" :style="{left: styles.editorGutterLeft + 'px'}">
               <div class="gutter__background" v-if="styles.editorGutterWidth" :style="{width: styles.editorGutterWidth + 'px'}"></div>
@@ -52,6 +55,7 @@
 import { mapState, mapGetters, mapActions } from 'vuex';
 import NavigationBar from './NavigationBar';
 import ButtonBar from './ButtonBar';
+import FormatBar from './FormatBar';
 import StatusBar from './StatusBar';
 import Explorer from './Explorer';
 import SideBar from './SideBar';
@@ -69,6 +73,7 @@ export default {
   components: {
     NavigationBar,
     ButtonBar,
+    FormatBar,
     StatusBar,
     Explorer,
     SideBar,
@@ -188,6 +193,7 @@ $preview-background-light: #f3f3f3;
 $preview-background-dark: #252525;
 
 .layout__panel--preview,
+.layout__panel--format-bar,
 .layout__panel--button-bar {
   background-color: $preview-background-light;
 

@@ -12,6 +12,17 @@ change comes back as a `fileChange` message to the embedding page.
   `origin`, `fileName` and `contentText`:
   - `layout=reader|editor|split`: the preview alone, the Markdown alone, or both.
   - `theme=light|dark`: follow Codon's theme.
+- **Messages with Codon** (`src/services/codonBridge.js`): Codon can switch the
+  layout (`{type: 'layout', layout}`), and the preview asks Codon for each image
+  it shows by a relative path (`{type: 'image', path}`); Codon answers with the
+  file's bytes (`{type: 'image', path, blob}`), which the preview shows from a
+  `blob:` URL. The Markdown keeps its paths. Codon serves the page with
+  `img-src 'self' data: blob:`, so no image from the web loads.
+- **Embedded layout:** no navigation bar (Codon's header has the file name and
+  the layout switch); the undo, redo and format buttons stand in a column left
+  of the editor (`FormatBar.vue`); the layout toggles in the button bar and the
+  preview's "Edit file" corner are gone; the status bar starts hidden.
+- **No splash screen and no badges** when embedded.
 - **Nothing leaves the browser when embedded:** no Google ping to detect being
   offline, no server configuration fetch, and no copy of the file in IndexedDB
   (Codon saves it).

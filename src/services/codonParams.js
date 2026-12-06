@@ -5,9 +5,10 @@ import utils from './utils';
  * to StackEdit's own origin/fileName/contentText:
  *   layout: reader (the preview alone), editor (the Markdown alone) or split
  *   theme:  light or dark, to match Codon's
+ * Codon can change the layout later by message (codonBridge.js).
  * They are read here once, as syncSvc rewrites the hash when it starts.
  */
-const { layout, theme } = utils.queryParams;
+const { layout, theme, origin } = utils.queryParams;
 
 const layouts = {
   reader: { showEditor: false },
@@ -16,6 +17,9 @@ const layouts = {
 };
 
 export default {
+  /** The page that embeds this one: the only one it talks to. */
+  parentOrigin: origin || null,
+  layouts,
   layoutSettings: layouts[layout] || null,
   theme: theme === 'dark' || theme === 'light' ? theme : null,
 };

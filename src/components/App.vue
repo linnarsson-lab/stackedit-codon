@@ -1,6 +1,6 @@
 <template>
   <div class="app" :class="classes" @keydown.esc="close">
-    <splash-screen v-if="!ready"></splash-screen>
+    <splash-screen v-if="!ready && !embedded"></splash-screen>
     <layout v-else></layout>
     <modal></modal>
     <notification></notification>
@@ -39,6 +39,7 @@ export default {
   },
   data: () => ({
     ready: false,
+    embedded: !!codonParams.parentOrigin,
   }),
   computed: {
     classes() {
